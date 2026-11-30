@@ -52,7 +52,8 @@ public class JwksController(IOptions<OidcFedOptions> options, ITlsClientCertific
             CreateJwk(certService.GetCertPem())
         };
 
-        // A_24607: Include next signing key in signed JWKS if configured
+        // A_28859 (gemSpec_IDP_FedMaster): include next signing key if configured
+        // https://gemspec.gematik.de/docs/gemSpec/gemSpec_IDP_FedMaster/gemSpec_IDP_FedMaster_V1.4.3/#A_28859
         if (!string.IsNullOrEmpty(_nextSignPrivKey) && !string.IsNullOrEmpty(_nextSignPrivKeyId))
         {
             using var nextEcdsa = ECDsa.Create();

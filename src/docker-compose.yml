@@ -24,6 +24,10 @@ services:
       - AUTHSERVER__CLIENTS__1__LOGINPAGEPATH=custom-theme/login.html
       - REDISHOST=redis:6379
       - OIDCFEDERATION__ISSUER=http://rp:8999/meineapp
+      - OIDCFEDERATION__ORGANIZATIONNAME=Test Organization
+      - OIDCFEDERATION__KEYWORDS__0=product_type:Test Product
+      - OIDCFEDERATION__KEYWORDS__1=product_type_version:1.0.0
+      - OIDCFEDERATION__CONTACTS__0=support@example.com
       - GEMATIKXAUTHHEADER="askGeamtikForValue"
       - OTEL_SERVICE_NAME=rp
       - OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4317

@@ -5,15 +5,16 @@ using Moq;
 
 namespace RelyingParty.Test;
 
+/// <summary>
+///     A_28848 (gemSpec_IDP_FedMaster): Entity Statements of other participants are fetched again after 12 h
+///     at the latest (replaces gemSpec_IDP_FD A_23039, removed in 2.2.0).
+///     https://gemspec.gematik.de/docs/gemSpec/gemSpec_IDP_FedMaster/gemSpec_IDP_FedMaster_V1.4.3/#A_28848
+/// </summary>
 [TestClass]
-public class A23039Test
+public class A28848_CacheTest
 {
-    /// <summary>
-    ///     Authorization-Server KÖNNEN einmal heruntergeladene fremde Entity Statements zwischenspeichern. Diese SOLLEN nach
-    ///     12 Stunden erneut heruntergeladen werden und MÜSSEN nach maximal 24 Stunden verworfen werden.
-    /// </summary>
     [TestMethod]
-    public async Task A23039_FedEsCacheUseExpirationIfLessThan12h()
+    public async Task A28848_FedEsCacheUseExpirationIfLessThan12h()
     {
         var dCache = new Mock<IDistributedCache>();
         var cache = new CacheService(dCache.Object);
@@ -26,12 +27,8 @@ public class A23039Test
             It.IsAny<CancellationToken>()));
     }
 
-    /// <summary>
-    ///     Authorization-Server KÖNNEN einmal heruntergeladene fremde Entity Statements zwischenspeichern. Diese SOLLEN nach
-    ///     12 Stunden erneut heruntergeladen werden und MÜSSEN nach maximal 24 Stunden verworfen werden.
-    /// </summary>
     [TestMethod]
-    public async Task A23039_FedEsCacheUse12hIfExpirationMoreThan12h()
+    public async Task A28848_FedEsCacheUse12hIfExpirationMoreThan12h()
     {
         var dCache = new Mock<IDistributedCache>();
         var cache = new CacheService(dCache.Object);
@@ -45,12 +42,8 @@ public class A23039Test
             It.IsAny<CancellationToken>()));
     }
     
-    /// <summary>
-    ///     Authorization-Server KÖNNEN einmal heruntergeladene fremde Entity Statements zwischenspeichern. Diese SOLLEN nach
-    ///     12 Stunden erneut heruntergeladen werden und MÜSSEN nach maximal 24 Stunden verworfen werden.
-    /// </summary>
     [TestMethod]
-    public async Task A23039_SecEsCacheUseExpirationIfLessThan12h()
+    public async Task A28848_SecEsCacheUseExpirationIfLessThan12h()
     {
         var dCache = new Mock<IDistributedCache>();
         var cache = new CacheService(dCache.Object);
@@ -63,12 +56,8 @@ public class A23039Test
             It.IsAny<CancellationToken>()));
     }
 
-    /// <summary>
-    ///     Authorization-Server KÖNNEN einmal heruntergeladene fremde Entity Statements zwischenspeichern. Diese SOLLEN nach
-    ///     12 Stunden erneut heruntergeladen werden und MÜSSEN nach maximal 24 Stunden verworfen werden.
-    /// </summary>
     [TestMethod]
-    public async Task A23039_SecEsCacheUse12hIfExpirationMoreThan12h()
+    public async Task A28848_SecEsCacheUse12hIfExpirationMoreThan12h()
     {
         var dCache = new Mock<IDistributedCache>();
         var cache = new CacheService(dCache.Object);
@@ -82,12 +71,8 @@ public class A23039Test
             It.IsAny<CancellationToken>()));
     }
     
-    /// <summary>
-    ///     Authorization-Server KÖNNEN einmal heruntergeladene fremde Entity Statements zwischenspeichern. Diese SOLLEN nach
-    ///     12 Stunden erneut heruntergeladen werden und MÜSSEN nach maximal 24 Stunden verworfen werden.
-    /// </summary>
     [TestMethod]
-    public async Task A23039_FedSecEsCacheUseExpirationIfLessThan12h()
+    public async Task A28848_FedSecEsCacheUseExpirationIfLessThan12h()
     {
         var dCache = new Mock<IDistributedCache>();
         var cache = new CacheService(dCache.Object);
@@ -100,12 +85,8 @@ public class A23039Test
             It.IsAny<CancellationToken>()));
     }
 
-    /// <summary>
-    ///     Authorization-Server KÖNNEN einmal heruntergeladene fremde Entity Statements zwischenspeichern. Diese SOLLEN nach
-    ///     12 Stunden erneut heruntergeladen werden und MÜSSEN nach maximal 24 Stunden verworfen werden.
-    /// </summary>
     [TestMethod]
-    public async Task A23039_FedSecEsCacheUse12hIfExpirationMoreThan12h()
+    public async Task A28848_FedSecEsCacheUse12hIfExpirationMoreThan12h()
     {
         var dCache = new Mock<IDistributedCache>();
         var cache = new CacheService(dCache.Object);

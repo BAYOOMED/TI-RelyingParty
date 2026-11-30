@@ -1,7 +1,9 @@
 using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.IdentityModel.Tokens;
 using Serilog;
+using System.Net.Mail;
 using System.Security.Cryptography;
+using System.Text.RegularExpressions;
 
 namespace Com.Bayoomed.TelematikFederation;
 
@@ -33,12 +35,87 @@ internal static class StartupValidator
     }
 
     /// <summary>
-    ///     Validates that OrganizationName is configured (required for openid_relying_party.organization_name, A_23034-02).
+    ///     A_23034-02, Tabelle 4: value range of client_name and organization_name.
+    ///     https://gemspec.gematik.de/docs/gemSpec/gemSpec_IDP_FD/gemSpec_IDP_FD_V2.2.0/#A_23034-02
+    /// </summary>
+    internal static readonly Regex EntityStatementNameRegex = new(@"^[à-üÀ-Üß\w\ \-\.\+\*\/]{1,128}$");
+
+    /// <summary>
+    ///     A_23034-02, Tabelle 4: only allowed value of default_acr_values.
+    /// </summary>
+    internal const string RequiredDefaultAcrValue = "gematik-ehealth-loa-high";
+
+    private const string KeywordProductType = "product_type:";
+    private const string KeywordProductTypeVersion = "product_type_version:";
+
+    /// <summary>
+    ///     Validates OrganizationName (A_23034-02, Tabelle 4: organization_name).
     /// </summary>
     internal static void ValidateOrganizationName(string? organizationName)
     {
         if (string.IsNullOrWhiteSpace(organizationName))
             throw new InvalidOperationException("OidcFederation:OrganizationName must be configured.");
+        if (!EntityStatementNameRegex.IsMatch(organizationName))
+            throw new InvalidOperationException(
+                $"A_23034-02: OidcFederation:OrganizationName '{organizationName}' does not match the allowed " +
+                $"value range {EntityStatementNameRegex} (note: '&' is not allowed since gemSpec_IDP_FD V2.2.0).");
+    }
+
+    /// <summary>
+    ///     Validates ClientName (A_23034-02, Tabelle 4: client_name).
+    /// </summary>
+    internal static void ValidateClientName(string? clientName)
+    {
+        if (string.IsNullOrWhiteSpace(clientName))
+            throw new InvalidOperationException("OidcFederation:ClientName must be configured.");
+        if (!EntityStatementNameRegex.IsMatch(clientName))
+            throw new InvalidOperationException(
+                $"A_23034-02: OidcFederation:ClientName '{clientName}' does not match the allowed " +
+                $"value range {EntityStatementNameRegex} (note: '&' is not allowed since gemSpec_IDP_FD V2.2.0).");
+    }
+
+    /// <summary>
+    ///     Validates Keywords (A_23034-02, Tabelle 4: keywords with product_type and product_type_version).
+    /// </summary>
+    internal static void ValidateKeywords(string[]? keywords)
+    {
+        RequireKeyword(keywords, KeywordProductType);
+        RequireKeyword(keywords, KeywordProductTypeVersion);
+    }
+
+    private static void RequireKeyword(string[]? keywords, string prefix)
+    {
+        var present = keywords?.Any(k =>
+            k.StartsWith(prefix, StringComparison.Ordinal) && !string.IsNullOrWhiteSpace(k[prefix.Length..])) ?? false;
+        if (!present)
+            throw new InvalidOperationException(
+                $"A_23034-02: OidcFederation:Keywords must contain an entry '{prefix}<value>' " +
+                "(gemSpec_IDP_FD V2.2.0, Tabelle 4, openid_relying_party.keywords).");
+    }
+
+    /// <summary>
+    ///     Validates Contacts (A_23034-02, Tabelle 4: contacts with the support e-mail address).
+    /// </summary>
+    internal static void ValidateContacts(string[]? contacts)
+    {
+        var hasEmail = contacts?.Any(c => MailAddress.TryCreate(c, out var mail) && mail.Address == c) ?? false;
+        if (!hasEmail)
+            throw new InvalidOperationException(
+                "A_23034-02: OidcFederation:Contacts must contain the e-mail address for support requests " +
+                "(gemSpec_IDP_FD V2.2.0, Tabelle 4, openid_relying_party.contacts).");
+    }
+
+    /// <summary>
+    ///     Validates DefaultAcrValues if set (A_23034-02, Tabelle 4: default_acr_values).
+    /// </summary>
+    internal static void ValidateDefaultAcrValues(string[]? defaultAcrValues)
+    {
+        if (defaultAcrValues is null || defaultAcrValues.Length == 0)
+            return;
+        if (defaultAcrValues.Length != 1 || defaultAcrValues[0] != RequiredDefaultAcrValue)
+            throw new InvalidOperationException(
+                $"A_23034-02: OidcFederation:DefaultAcrValues must be [\"{RequiredDefaultAcrValue}\"] or unset, " +
+                $"but was [{string.Join(", ", defaultAcrValues.Select(v => $"\"{v}\""))}].");
     }
 
     /// <summary>

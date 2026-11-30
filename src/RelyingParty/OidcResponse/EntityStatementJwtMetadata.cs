@@ -12,10 +12,13 @@ public class EntityStatementJwtMetadata(
     string[]? keywords = null,
     string[]? contacts = null)
 {
+    // A_23034-02, Tabelle 3: metadata must contain openid_relying_party
+    // https://gemspec.gematik.de/docs/gemSpec/gemSpec_IDP_FD/gemSpec_IDP_FD_V2.2.0/#A_23034-02
     [JsonPropertyName("openid_relying_party")]
     public OpenIdRelyingParty OpenIdRelyingParty { get; } =
         new(issuer, clientName, scope, organizationName, redirectUris, defaultAcrValues, keywords, contacts);
 
+    // no longer required by A_23034-02 ("mindestens"), kept for compatibility
     [JsonPropertyName("federation_entity")]
     public FederationEntity FederationEntity { get; } = new(clientName);
 }
@@ -36,10 +39,10 @@ public class OpenIdRelyingParty(
     [JsonPropertyName("organization_name")]
     public string OrganizationName => organizationName;
 
-    // gemSpec_IDP_FD A_23034-02: product_type / product_type_version (empty arrays are removed from the ES)
+    // gemSpec_IDP_FD A_23034-02: product_type / product_type_version (required, checked at startup)
     [JsonPropertyName("keywords")] public string[] Keywords => keywords ?? [];
 
-    // gemSpec_IDP_FD A_23034-02: support e-mail address (empty arrays are removed from the ES)
+    // gemSpec_IDP_FD A_23034-02: support e-mail address (required, checked at startup)
     [JsonPropertyName("contacts")] public string[] Contacts => contacts ?? [];
 
     [JsonPropertyName("signed_jwks_uri")] public string SignedJwksUri => $"{issuer}/jwks.jwt";
@@ -59,8 +62,10 @@ public class OpenIdRelyingParty(
     [JsonPropertyName("token_endpoint_auth_method")]
     public string TokenEndpointAuthMethod => "self_signed_tls_client_auth";
 
+    // A_23034-02: only gematik-ehealth-loa-high is allowed
     [JsonPropertyName("default_acr_values")]
-    public string[] DefaultAcrValues => defaultAcrValues ?? ["gematik-ehealth-loa-high"];
+    public string[] DefaultAcrValues =>
+        defaultAcrValues is { Length: > 0 } ? defaultAcrValues : ["gematik-ehealth-loa-high"];
 
     [JsonPropertyName("id_token_signed_response_alg")]
     public string IdTokenSignedResponseAlg => "ES256";

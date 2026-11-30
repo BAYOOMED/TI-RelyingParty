@@ -47,7 +47,12 @@ builder.Services.AddTransient<ITokenRequestValidator, TokenRequestValidator>();
 var fedOptions = builder.Configuration.GetSection("OidcFederation").Get<OidcFedOptions>()!;
 
 StartupValidator.ValidateRedirectUris(fedOptions.RedirectUris ?? [$"{fedOptions.Issuer}/cb"], builder.Environment.IsDevelopment());
+// A_23034-02: Entity Statement metadata
+StartupValidator.ValidateClientName(fedOptions.ClientName);
 StartupValidator.ValidateOrganizationName(fedOptions.OrganizationName);
+StartupValidator.ValidateKeywords(fedOptions.Keywords);
+StartupValidator.ValidateContacts(fedOptions.Contacts);
+StartupValidator.ValidateDefaultAcrValues(fedOptions.DefaultAcrValues);
 
 builder.Services.AddHttpClient<ISectorIdPmTlsService, SectorIdPmTlsService>(_ => { })
     .ConfigurePrimaryHttpMessageHandler(serv =>

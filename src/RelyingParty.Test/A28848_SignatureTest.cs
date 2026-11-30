@@ -10,8 +10,13 @@ using Moq;
 
 namespace RelyingParty.Test;
 
+/// <summary>
+///     A_28848 (gemSpec_IDP_FedMaster): Entity Statements of other participants are validated against the
+///     Federation Master before use (replaces gemSpec_IDP_FD A_23040, removed in 2.2.0).
+///     https://gemspec.gematik.de/docs/gemSpec/gemSpec_IDP_FedMaster/gemSpec_IDP_FedMaster_V1.4.3/#A_28848
+/// </summary>
 [TestClass]
-public class A23040Test
+public class A28848_SignatureTest
 {
     private static string GenerateES(ECDsa key)
     {
@@ -47,15 +52,8 @@ public class A23040Test
         return keySet;
     }
 
-    /// <summary>
-    ///     A_23040 - Fachdienst: Prüfung der Signatur des Entity Statements
-    ///     Authorization-Server MÜSSEN die Signatur der heruntergeladenen Entity Statement prüfen und auf einen zeitlich
-    ///     gültigen Signaturschlüssel zurückführen, welcher von dem ihm bekannten Federation Master oder von einem durch
-    ///     den Federation Master beglaubigten sektoralen Identity Provider ausgestellt sein MUSS. Vor der weiteren Verwendung
-    ///     MUSS die Prüfung der Entity Statements erfolgreich abgeschlossen sein.
-    /// </summary>
     [TestMethod]
-    public async Task A23040_SecEsSignatureCheck_positive()
+    public async Task A28848_SecEsSignatureCheck_positive()
     {
         var options = new Mock<IOptions<OidcFedOptions>>();
         options.Setup(o => o.Value).Returns(new OidcFedOptions
@@ -93,15 +91,8 @@ public class A23040Test
         Assert.IsNotNull(secEs);
     }
 
-    /// <summary>
-    ///     A_23040 - Fachdienst: Prüfung der Signatur des Entity Statements
-    ///     Authorization-Server MÜSSEN die Signatur der heruntergeladenen Entity Statement prüfen und auf einen zeitlich
-    ///     gültigen Signaturschlüssel zurückführen, welcher von dem ihm bekannten Federation Master oder von einem durch
-    ///     den Federation Master beglaubigten sektoralen Identity Provider ausgestellt sein MUSS. Vor der weiteren Verwendung
-    ///     MUSS die Prüfung der Entity Statements erfolgreich abgeschlossen sein.
-    /// </summary>
     [TestMethod]
-    public async Task A23040_SecEsSignatureCheck_negative()
+    public async Task A28848_SecEsSignatureCheck_negative()
     {
         var options = new Mock<IOptions<OidcFedOptions>>();
         options.Setup(o => o.Value).Returns(new OidcFedOptions

@@ -104,6 +104,148 @@ public class StartupValidatorTest
             () => StartupValidator.ValidateOrganizationName("   "));
     }
 
+    // A_23034-02, Tabelle 4: organization_name
+    [TestMethod]
+    public void ValidateOrganizationName_Ampersand_Throws()
+    {
+        var ex = Assert.ThrowsExactly<InvalidOperationException>(
+            () => StartupValidator.ValidateOrganizationName("Müller & Co"));
+        Assert.IsTrue(ex.Message.Contains("A_23034-02"));
+    }
+
+    [TestMethod]
+    public void ValidateOrganizationName_UmlautsAndAccents_Passes()
+    {
+        StartupValidator.ValidateOrganizationName("Müller Gesundheit GmbH - Café/Süd");
+    }
+
+    [TestMethod]
+    public void ValidateOrganizationName_TooLong_Throws()
+    {
+        Assert.ThrowsExactly<InvalidOperationException>(
+            () => StartupValidator.ValidateOrganizationName(new string('a', 129)));
+    }
+
+    #endregion
+
+    #region ValidateClientName
+
+    // A_23034-02, Tabelle 4: client_name
+    [TestMethod]
+    public void ValidateClientName_ValidName_Passes()
+    {
+        StartupValidator.ValidateClientName("My App");
+    }
+
+    [TestMethod]
+    public void ValidateClientName_Missing_Throws()
+    {
+        Assert.ThrowsExactly<InvalidOperationException>(() => StartupValidator.ValidateClientName(null));
+    }
+
+    [TestMethod]
+    public void ValidateClientName_Ampersand_Throws()
+    {
+        var ex = Assert.ThrowsExactly<InvalidOperationException>(
+            () => StartupValidator.ValidateClientName("Fit & Gesund"));
+        Assert.IsTrue(ex.Message.Contains("A_23034-02"));
+    }
+
+    #endregion
+
+    #region ValidateKeywords
+
+    // A_23034-02, Tabelle 4: keywords
+    [TestMethod]
+    public void ValidateKeywords_BothPresent_Passes()
+    {
+        StartupValidator.ValidateKeywords(["product_type:RP", "product_type_version:1.0.0"]);
+    }
+
+    [TestMethod]
+    public void ValidateKeywords_Null_Throws()
+    {
+        Assert.ThrowsExactly<InvalidOperationException>(() => StartupValidator.ValidateKeywords(null));
+    }
+
+    [TestMethod]
+    public void ValidateKeywords_MissingVersion_Throws()
+    {
+        var ex = Assert.ThrowsExactly<InvalidOperationException>(
+            () => StartupValidator.ValidateKeywords(["product_type:RP"]));
+        Assert.IsTrue(ex.Message.Contains("product_type_version:"));
+    }
+
+    [TestMethod]
+    public void ValidateKeywords_EmptyValue_Throws()
+    {
+        // prefixes without a value (e.g. "product_type:") are not sufficient
+        Assert.ThrowsExactly<InvalidOperationException>(
+            () => StartupValidator.ValidateKeywords(["product_type:", "product_type_version:"]));
+    }
+
+    [TestMethod]
+    public void ValidateKeywords_AdditionalEntries_Passes()
+    {
+        // the spec requires both values to be present, additional keywords are allowed
+        StartupValidator.ValidateKeywords(["product_type:A", "product_type:B", "product_type_version:1", "other"]);
+    }
+
+    #endregion
+
+    #region ValidateContacts
+
+    // A_23034-02, Tabelle 4: contacts
+    [TestMethod]
+    public void ValidateContacts_Email_Passes()
+    {
+        StartupValidator.ValidateContacts(["support@example.com"]);
+    }
+
+    [TestMethod]
+    public void ValidateContacts_Empty_Throws()
+    {
+        Assert.ThrowsExactly<InvalidOperationException>(() => StartupValidator.ValidateContacts([]));
+        Assert.ThrowsExactly<InvalidOperationException>(() => StartupValidator.ValidateContacts(null));
+    }
+
+    [TestMethod]
+    public void ValidateContacts_NoEmail_Throws()
+    {
+        Assert.ThrowsExactly<InvalidOperationException>(() => StartupValidator.ValidateContacts(["Support Team"]));
+        Assert.ThrowsExactly<InvalidOperationException>(
+            () => StartupValidator.ValidateContacts(["Support <support@example.com>"]));
+    }
+
+    [TestMethod]
+    public void ValidateContacts_EmailAndAdditionalEntries_Passes()
+    {
+        // the spec requires the support e-mail address, additional contact entries are allowed
+        StartupValidator.ValidateContacts(["+49 30 123456", "support@example.com"]);
+    }
+
+    #endregion
+
+    #region ValidateDefaultAcrValues
+
+    // A_23034-02, Tabelle 4: default_acr_values
+    [TestMethod]
+    public void ValidateDefaultAcrValues_UnsetOrLoaHigh_Passes()
+    {
+        StartupValidator.ValidateDefaultAcrValues(null);
+        StartupValidator.ValidateDefaultAcrValues([]);
+        StartupValidator.ValidateDefaultAcrValues(["gematik-ehealth-loa-high"]);
+    }
+
+    [TestMethod]
+    public void ValidateDefaultAcrValues_LoaSubstantial_Throws()
+    {
+        Assert.ThrowsExactly<InvalidOperationException>(
+            () => StartupValidator.ValidateDefaultAcrValues(["gematik-ehealth-loa-substantial"]));
+        Assert.ThrowsExactly<InvalidOperationException>(
+            () => StartupValidator.ValidateDefaultAcrValues(["gematik-ehealth-loa-high", "gematik-ehealth-loa-substantial"]));
+    }
+
     #endregion
 
     #region ResolveAllKeyIds

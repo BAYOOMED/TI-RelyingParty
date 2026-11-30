@@ -39,6 +39,8 @@ public class EntityStatementController(IOptions<OidcFedOptions> options) : Contr
         ecdsa.ImportFromPem(_signPrivKey);
         var secKey = new ECDsaSecurityKey(ecdsa);
         // A_28208: Use configured UUID v7 key identifier
+        // A_23034-02, Tabelle 2: kid in UUID7 format
+        // https://gemspec.gematik.de/docs/gemSpec/gemSpec_IDP_FD/gemSpec_IDP_FD_V2.2.0/#A_23034-02
         secKey.KeyId = _signPrivKeyId;
 
         var signingCredentials = new SigningCredentials(secKey, SecurityAlgorithms.EcdsaSha256)
@@ -84,10 +86,12 @@ public class EntityStatementController(IOptions<OidcFedOptions> options) : Contr
         var jwk = JsonWebKeyConverter.ConvertFromECDsaSecurityKey(secKey);
         jwk.Use = "sig";
         jwk.Alg = SecurityAlgorithms.EcdsaSha256;
+        // A_23034-02, Tabelle 3: jwks only contains Entity Statement signing keys
         var jwks = new JsonWebKeySet();
         jwks.Keys.Add(jwk);
 
-        // A_24607: Include next signing key in JWKS if configured (deposited >= 24 h before use)
+        // A_28859 (gemSpec_IDP_FedMaster): publish the next signing key at least 24 h before it is used
+        // https://gemspec.gematik.de/docs/gemSpec/gemSpec_IDP_FedMaster/gemSpec_IDP_FedMaster_V1.4.3/#A_28859
         if (!string.IsNullOrEmpty(_nextSignPrivKey) && !string.IsNullOrEmpty(_nextSignPrivKeyId))
         {
             using var nextEcdsa = ECDsa.Create();

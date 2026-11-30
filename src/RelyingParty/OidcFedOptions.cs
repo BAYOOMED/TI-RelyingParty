@@ -16,23 +16,24 @@ public class OidcFedOptions
     public string Issuer { get; set; }
 
     /// <summary>
-    ///     ClientName (part of entity statement)
+    ///     ClientName (openid_relying_party.client_name, A_23034-02)
+    ///     https://gemspec.gematik.de/docs/gemSpec/gemSpec_IDP_FD/gemSpec_IDP_FD_V2.2.0/#A_23034-02
     /// </summary>
     public string ClientName { get; set; }
 
     /// <summary>
-    ///     OrganizationName (openid_relying_party.organization_name in entity statement)
+    ///     OrganizationName (openid_relying_party.organization_name, A_23034-02)
     /// </summary>
     public string OrganizationName { get; set; }
 
     /// <summary>
-    ///     A_23034-02: Keywords (openid_relying_party.keywords in entity statement), e.g.
-    ///     "product_type:&lt;Produkttyp&gt;" and "product_type_version:&lt;Version&gt;". Omitted while empty.
+    ///     Keywords (openid_relying_party.keywords, A_23034-02): must contain
+    ///     "product_type:&lt;Produkttyp&gt;" and "product_type_version:&lt;Version&gt;"
     /// </summary>
     public string[]? Keywords { get; set; }
 
     /// <summary>
-    ///     A_23034-02: Support contacts (openid_relying_party.contacts in entity statement). Omitted while empty.
+    ///     Contacts (openid_relying_party.contacts, A_23034-02): must contain the support e-mail address
     /// </summary>
     public string[]? Contacts { get; set; }
 
@@ -52,7 +53,7 @@ public class OidcFedOptions
     public string[]? RedirectUris { get; set; }
 
     /// <summary>
-    ///     Default ACR values (defaults to ["gematik-ehealth-loa-high"])
+    ///     Default ACR values (defaults to ["gematik-ehealth-loa-high"], the only value allowed by A_23034-02)
     /// </summary>
     public string[]? DefaultAcrValues { get; set; }
 
@@ -67,14 +68,14 @@ public class OidcFedOptions
     public string SignPrivKeyId { get; set; }
 
     /// <summary>
-    ///     A_24607: PEM encoded next signing private key. When set, its public key is published
-    ///     in the JWKS (Entity Statement + signed JWKS) but not yet used for signing.
-    ///     This allows depositing the new key at the Federation Master at least 24 h before use.
+    ///     A_28859: PEM encoded next signing private key. Its public key is published in the Entity Statement and the
+    ///     signed JWKS but not yet used for signing. Configure it at least 24 h before switching SignPrivKey.
+    ///     https://gemspec.gematik.de/docs/gemSpec/gemSpec_IDP_FedMaster/gemSpec_IDP_FedMaster_V1.4.3/#A_28859
     /// </summary>
     public string? NextSignPrivKey { get; set; }
 
     /// <summary>
-    ///     A_28208 / A_24607: UUID v7 key identifier for the next signing key. Auto-generated at startup.
+    ///     A_28208 / A_28859: UUID v7 key identifier for the next signing key. Auto-generated at startup.
     /// </summary>
     public string? NextSignPrivKeyId { get; set; }
 

@@ -8,8 +8,13 @@ using Moq;
 
 namespace RelyingParty.Test;
 
+/// <summary>
+///     A_28879 (gemSpec_IDP_FedMaster): the Federation Master key from registration is stored and used for
+///     validation (replaces gemSpec_IDP_FD A_23046, removed in 2.2.0).
+///     https://gemspec.gematik.de/docs/gemSpec/gemSpec_IDP_FedMaster/gemSpec_IDP_FedMaster_V1.4.3/#A_28879
+/// </summary>
 [TestClass]
-public class A23046Test
+public class A28879Test
 {
 
     private static string GenerateES(ECDsa key)
@@ -33,13 +38,8 @@ public class A23046Test
         return keySet;
     }
 
-    /// <summary>
-    ///     A_23046 - öffentlicher Schlüssel des Federation Master
-    ///     Anbieter von Fachdiensten MÜSSEN den öffentlichen Signaturschlüssel des Federation Master durch einen sicheren
-    ///     Registrierungsprozess im Authorization-Server einbringen und initial zur Signaturprüfung verwenden.
-    /// </summary>
     [TestMethod]
-    public async Task A23046_FedMasterKeyReadFromSettingsAndUsedForSignatureCheck_positive()
+    public async Task A28879_FedMasterKeyReadFromSettingsAndUsedForSignatureCheck_positive()
     {
         var key = ECDsa.Create();
         var options = new Mock<IOptions<OidcFedOptions>>();
@@ -56,13 +56,8 @@ public class A23046Test
         Assert.IsNotNull(fmes);
     }
     
-    /// <summary>
-    ///     A_23046 - öffentlicher Schlüssel des Federation Master
-    ///     Anbieter von Fachdiensten MÜSSEN den öffentlichen Signaturschlüssel des Federation Master durch einen sicheren
-    ///     Registrierungsprozess im Authorization-Server einbringen und initial zur Signaturprüfung verwenden.
-    /// </summary>
     [TestMethod]
-    public async Task A23046_FedMasterKeyReadFromSettingsAndUsedForSignatureCheck_negative()
+    public async Task A28879_FedMasterKeyReadFromSettingsAndUsedForSignatureCheck_negative()
     {
         var key = ECDsa.Create();
         var anotherKey = ECDsa.Create();

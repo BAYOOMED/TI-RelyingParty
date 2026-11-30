@@ -11,16 +11,20 @@ using Moq;
 
 namespace RelyingParty.Test;
 
+/// <summary>
+///     A_28859 (gemSpec_IDP_FedMaster): next signing key (replaces gemSpec_IDP_FD A_24607, removed in 2.2.0).
+///     https://gemspec.gematik.de/docs/gemSpec/gemSpec_IDP_FedMaster/gemSpec_IDP_FedMaster_V1.4.3/#A_28859
+/// </summary>
 [TestClass]
-public class A24607Test
+public class A28859Test
 {
     /// <summary>
-    ///     A_24607 - When NextSignPrivKey is configured, the Entity Statement JWKS contains both
+    ///     A_28859 - When NextSignPrivKey is configured, the Entity Statement JWKS contains both
     ///     the current and next signing public keys so the next key can be deposited at the
     ///     Federation Master before use.
     /// </summary>
     [TestMethod]
-    public void A24607_EntityStatement_IncludesNextSigningKey()
+    public void A28859_EntityStatement_IncludesNextSigningKey()
     {
         var currentKeyId = Guid.CreateVersion7().ToString();
         var nextKeyId = Guid.CreateVersion7().ToString();
@@ -55,11 +59,11 @@ public class A24607Test
     }
 
     /// <summary>
-    ///     A_24607 - When NextSignPrivKey is NOT configured, Entity Statement JWKS contains only
+    ///     A_28859 - When NextSignPrivKey is NOT configured, Entity Statement JWKS contains only
     ///     the current signing key.
     /// </summary>
     [TestMethod]
-    public void A24607_EntityStatement_OnlyCurrentKeyWhenNoNext()
+    public void A28859_EntityStatement_OnlyCurrentKeyWhenNoNext()
     {
         var currentKeyId = Guid.CreateVersion7().ToString();
         var options = new Mock<IOptions<OidcFedOptions>>();
@@ -83,10 +87,10 @@ public class A24607Test
     }
 
     /// <summary>
-    ///     A_24607 - Signed JWKS also includes the next signing key when configured.
+    ///     A_28859 - Signed JWKS also includes the next signing key when configured.
     /// </summary>
     [TestMethod]
-    public void A24607_SignedJwks_IncludesNextSigningKey()
+    public void A28859_SignedJwks_IncludesNextSigningKey()
     {
         var currentKeyId = Guid.CreateVersion7().ToString();
         var nextKeyId = Guid.CreateVersion7().ToString();
