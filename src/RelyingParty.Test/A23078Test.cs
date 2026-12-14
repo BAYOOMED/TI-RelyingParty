@@ -69,6 +69,6 @@ public class A23078Test
 
         var jsonResult = (JsonResult)result;
         var accessToken = ((TokenResponse)jsonResult.Value).access_token;
-        Assert.ThrowsException<SecurityTokenMalformedException>(() => new JwtSecurityTokenHandler().ReadToken(accessToken));
+        Assert.ThrowsExactly<SecurityTokenMalformedException>(() => new JwtSecurityTokenHandler().ReadToken(accessToken));
     }
 }

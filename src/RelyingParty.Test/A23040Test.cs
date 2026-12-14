@@ -135,7 +135,7 @@ public class A23040Test
                 cache.Object,
                 fedMasterService.Object);
         
-        await Assert.ThrowsExceptionAsync<SecurityTokenInvalidSignatureException>(() =>
+        await Assert.ThrowsExactlyAsync<SecurityTokenInvalidSignatureException>(() =>
             seEsService.GetSectorIdPEntityStatement("https://anysector"));
 
     }

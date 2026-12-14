@@ -76,7 +76,7 @@ public class A23046Test
         var fedES = new FedMasterEntityStatementService(
             new HttpClient(new HttpMessageHandlerMock(new StringContent(GenerateES(anotherKey)))), options.Object,
             cache.Object);
-        await Assert.ThrowsExceptionAsync<SecurityTokenInvalidSignatureException>(() => fedES.GetFedMasterEntityStatementAsync());
+        await Assert.ThrowsExactlyAsync<SecurityTokenInvalidSignatureException>(() => fedES.GetFedMasterEntityStatementAsync());
     }
 
     public class HttpMessageHandlerMock(HttpContent returnValue) : HttpMessageHandler
